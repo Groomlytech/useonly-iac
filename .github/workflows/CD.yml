@@ -1,0 +1,32 @@
+name: "00_Set up Hetzner Cloud Infrastructure"
+
+on:
+  push:
+    branches: ["main", "staging", "dev"]
+  pull_request:
+    branches: ["main", "staging"]
+    types: [opened, reopened, synchronize]
+    paths:
+      - "terraform/**"
+      - ".github/workflows/CD.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  actions: write
+  deployments: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Hetzner Cloud CLI
+        run: |
+          curl -O https://github.com/hetznercloud/cli/releases/latest/download/hcloud-linux-amd64.tar.gz
+          tar -xzf hcloud-linux-amd64.tar.gz
+          sudo mv hcloud /usr/local/bin/
+          hcloud context create
